@@ -1,0 +1,29 @@
+version: "3.8"
+
+services:
+  blocks:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.blocks
+    ports:
+      - "8080:8080"
+
+  core:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.core
+    ports:
+      - "8081:8081"
+    environment:
+      - BLOCK_SERVICE_ADDR=http://blocks:8080
+    depends_on:
+      - blocks
+
+  sender:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.sender
+    environment:
+      - CORE_ADDR=http://core:8081
+    depends_on:
+      - core
